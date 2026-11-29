@@ -517,6 +517,7 @@ elif page == "🔍 AI Detection":
             f'{data["average_confidence"] * 100:.2f}%'
         )
 
+
         if data["detections"] > 0:
 
             st.markdown("### Defect Distribution")
@@ -568,6 +569,7 @@ elif page == "🔍 AI Detection":
                 "No objects detected at the selected confidence threshold."
             )
 
+        # PDF inspection report
         st.divider()
         st.markdown("### 📄 Inspection Report")
 
@@ -582,49 +584,6 @@ elif page == "🔍 AI Detection":
             use_container_width=True,
             key="download_inspection_pdf"
         )
-
-st.plotly_chart(fig, use_container_width=True)
-
-details = pd.DataFrame({ 
-                    "Class": data["names"],
-                    "Confidence (%)": [
-                        round(score * 100, 2)
-                        for score in data["scores"]
-                    ]
-                })
-
-st.markdown("### Detection Details")
-st.dataframe(details, use_container_width=True)
-
-csv_data = details.to_csv(index=False).encode("utf-8")
-
-st.download_button(
-                "⬇️ Download Detection Results CSV",
-                csv_data,
-                "welding_detection.csv",
-                "text/csv"
-            )
-
-        else:
-            st.success(
-                "No objects detected at the selected confidence threshold."
-            )
-
-        # PDF inspection report
-st.divider()
-st.markdown("### 📄 Inspection Report")
-
-pdf_data = generate_pdf_report(data)
-
-st.download_button(
-label="📥 Download Inspection Report (PDF)",
-data=pdf_data,
-file_name="WeldVision_Inspection_Report.pdf",
-mime="application/pdf",
-type="primary",
-use_container_width=True,
-key="download_inspection_pdf"
-            )
 
 
 # ==========================================
