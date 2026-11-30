@@ -34,6 +34,65 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# CUSTOM PROFESSIONAL DESIGN
+st.markdown("""
+<style>
+.stApp {
+    background-color: #101827;
+    color: #E8EEF8;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #182438;
+    border-right: 1px solid #30415A;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {
+    color: #DCE7F5;
+}
+
+h1, h2, h3 {
+    color: #F1F5FB !important;
+    font-weight: 650 !important;
+}
+
+[data-testid="stMetric"] {
+    background-color: #202F45;
+    border: 1px solid #354A66;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #8FC5FF;
+}
+
+.stButton > button {
+    background-color: #2563A6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.stButton > button:hover {
+    background-color: #347FC5;
+    color: white;
+}
+
+hr {
+    border-color: #34445B;
+}
+
+[data-testid="stFileUploader"] {
+    background-color: #1B293D;
+    border-radius: 10px;
+    padding: 10px;
+}
+</style>
+""", unsafe_allow_html=True)
+
 MODEL_PATH = "best.pt"
 RUN_DIR = "/content/runs/segment/train-5"
 
