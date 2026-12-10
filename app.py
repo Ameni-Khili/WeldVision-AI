@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from datetime import datetime
 from ultralytics import YOLO
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 # PDF report generation
 from reportlab.lib import colors
@@ -512,8 +513,48 @@ def generate_pdf_report(data):
     ]))
     story.extend([detection_table, Spacer(1, 18)])
 
+    # Corrective recommendations for every class detected in this inspection
+    story.append(Paragraph("5. Analyse des défauts et solutions recommandées", styles["Heading2"]))
+    detected_classes = list(dict.fromkeys(data.get("names", [])))
+
+    if detected_classes:
+        solution_heading = ParagraphStyle(
+            "SolutionHeading",
+            parent=styles["Heading3"],
+            textColor=colors.HexColor("#62547E"),
+            spaceBefore=8,
+            spaceAfter=5
+        )
+        solution_body = ParagraphStyle(
+            "SolutionBody",
+            parent=styles["BodyText"],
+            leading=14,
+            spaceAfter=5
+        )
+        for defect_name in detected_classes:
+            guide = DEFECT_GUIDE.get(defect_name)
+            if not guide:
+                continue
+            story.append(Paragraph(escape(guide["french_name"]), solution_heading))
+            story.append(Paragraph("<b>Description :</b> " + escape(guide["description"]), solution_body))
+            if guide.get("causes"):
+                story.append(Paragraph("<b>Causes possibles :</b>", solution_body))
+                for cause in guide["causes"]:
+                    story.append(Paragraph("• " + escape(cause), solution_body))
+            story.append(Paragraph("<b>Actions correctives recommandées :</b>", solution_body))
+            for action in guide.get("actions", []):
+                story.append(Paragraph("• " + escape(action), solution_body))
+            story.append(Paragraph("<b>Précaution :</b> " + escape(guide["note"]), solution_body))
+            story.append(Spacer(1, 8))
+    else:
+        story.append(Paragraph(
+            "Aucun défaut n'a été détecté. Aucune action corrective spécifique n'est proposée. "
+            "Le contrôle visuel et les contrôles complémentaires prévus restent nécessaires.",
+            styles["BodyText"]
+        ))
+
     # Conclusion
-    story.append(Paragraph("5. Inspection Conclusion", styles["Heading2"]))
+    story.append(Paragraph("6. Inspection Conclusion", styles["Heading2"]))
     defects = int(data.get("defects", 0))
     detections = int(data.get("detections", 0))
 
