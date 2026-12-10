@@ -656,7 +656,9 @@ if page == "🏠 Overview":
         history_df = pd.DataFrame(
             st.session_state.history
         )
-        st.table(history_df.tail(10))
+        st.dataframe(
+            history_df.tail(10),
+            use_container_width=True
         )
     else:
         st.info("No inspections yet. Go to AI Detection to start.")
@@ -845,7 +847,7 @@ elif page == "🔍 AI Detection":
             })
 
             st.markdown("### Detection Details")
-            st.table(details)
+            st.dataframe(details, use_container_width=True)
 
             # Afficher les recommandations correspondant aux classes détectées.
             st.markdown("### 🛠️ Recommandations correctives")
@@ -1089,7 +1091,9 @@ elif page == "📁 Inspection History":
             st.session_state.history
         )
 
-        st.table(history_df)
+        st.dataframe(
+            history_df,
+            use_container_width=True
         )
 
         csv = history_df.to_csv(
