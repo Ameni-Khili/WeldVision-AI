@@ -34,61 +34,92 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# CUSTOM PROFESSIONAL DESIGN
+# CUSTOM PASTEL DESIGN
 st.markdown("""
 <style>
+/* Main page */
 .stApp {
-    background-color: #101827;
-    color: #E8EEF8;
+    background-color: #FFF9F7;
+    color: #514B5E;
 }
 
-[data-testid="stSidebar"] {
-    background-color: #182438;
-    border-right: 1px solid #30415A;
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #F0EBFA;
+    border-right: 1px solid #E2D9F0;
 }
 
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label {
-    color: #DCE7F5;
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #514B5E;
 }
 
-h1, h2, h3 {
-    color: #F1F5FB !important;
+/* Titles and text */
+h1, h2, h3, h4 {
+    color: #62547E !important;
     font-weight: 650 !important;
 }
 
-[data-testid="stMetric"] {
-    background-color: #202F45;
-    border: 1px solid #354A66;
-    padding: 20px;
-    border-radius: 12px;
+p, label, [data-testid="stMarkdownContainer"] {
+    color: #514B5E;
 }
 
-[data-testid="stMetricValue"] {
-    color: #8FC5FF;
+/* Metric cards */
+div[data-testid="stMetric"] {
+    background-color: #EAF4FB;
+    border: 1px solid #D9E6F2;
+    padding: 18px;
+    border-radius: 14px;
 }
 
-.stButton > button {
-    background-color: #2563A6;
-    color: white;
-    border: none;
-    border-radius: 8px;
+div[data-testid="stMetricValue"] {
+    color: #62547E;
+}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button {
+    background-color: #D8C9EE;
+    color: #514268;
+    border: 1px solid #C9B7E5;
+    border-radius: 10px;
     font-weight: 600;
 }
 
-.stButton > button:hover {
-    background-color: #347FC5;
-    color: white;
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background-color: #C9B7E5;
+    color: #3F3455;
+    border-color: #B9A4DA;
 }
 
+/* File uploader */
+div[data-testid="stFileUploader"] {
+    background-color: #F0EBFA;
+    border: 1px solid #E2D9F0;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+/* Inputs */
+.stSelectbox, .stSlider, .stRadio {
+    color: #514B5E;
+}
+
+/* Dividers */
 hr {
-    border-color: #34445B;
+    border-color: #E2D9F0;
 }
 
-[data-testid="stFileUploader"] {
-    background-color: #1B293D;
+/* Alerts and dataframes */
+div[data-testid="stAlert"] {
     border-radius: 10px;
-    padding: 10px;
+}
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid #E2D9F0;
+    border-radius: 10px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -104,47 +135,6 @@ CLASS_NAMES = [
     "Reinforcement",
     "Spatters"
 ]
-
-# ==========================================
-# 2. CUSTOM DESIGN
-# ==========================================
-
-st.markdown("""
-<style>
-.stApp {
-    background-color: #101827;
-    color: #F1F5F9;
-}
-[data-testid="stSidebar"] { 
-    background-color: #172235;
-}
-h1, h2, h3 {
-    color: #F8FAFC;
-}
-p, label {
-    color: #CBD5E1;
-}
-div[data-testid="stMetric"] {
-    background-color: #1E2B40;
-    border: 1px solid #34445C;
-    padding: 18px;
-    border-radius: 12px;
-}
-div[data-testid="stMetricValue"] {
-    color: #38BDF8;
-}
-.stButton button {
-    background-color: #0284C7;
-    color: white;
-    border-radius: 8px;
-    border: none;
-    font-weight: bold;
-}
-hr {
-    border-color: #334155;
-}
-</style>
-""", unsafe_allow_html=True)
 
 # ==========================================
 # 3. LOAD MODEL
@@ -596,9 +586,10 @@ elif page == "🔍 AI Detection":
             )
 
             fig.update_layout(
-                template="plotly_dark",
-                paper_bgcolor="#101827",
-                plot_bgcolor="#101827"
+                template="plotly_white",
+                paper_bgcolor="#FFF9F7",
+                plot_bgcolor="#FFFFFF",
+                font_color="#514B5E"
             )
 
             st.plotly_chart(fig, use_container_width=True)
@@ -683,9 +674,10 @@ elif page == "📊 Defect Analytics":
         )
 
         fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#101827",
-            plot_bgcolor="#101827"
+            template="plotly_white",
+            paper_bgcolor="#FFF9F7",
+            plot_bgcolor="#FFFFFF",
+                font_color="#514B5E"
         )
 
         st.plotly_chart(
@@ -702,9 +694,10 @@ elif page == "📊 Defect Analytics":
         )
 
         fig2.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#101827",
-            plot_bgcolor="#101827"
+            template="plotly_white",
+            paper_bgcolor="#FFF9F7",
+            plot_bgcolor="#FFFFFF",
+                font_color="#514B5E"
         )
 
         st.plotly_chart(
@@ -786,9 +779,10 @@ elif page == "🧠 Model Performance":
     fig.update_traces(texttemplate="%{text:.1f}%")
 
     fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="#101827",
-        plot_bgcolor="#101827"
+        template="plotly_white",
+        paper_bgcolor="#FFF9F7",
+        plot_bgcolor="#FFFFFF",
+                font_color="#514B5E"
     )
 
     st.plotly_chart(
@@ -863,5 +857,3 @@ st.markdown(
     "Intelligent Industrial Quality Inspection</center>",
     unsafe_allow_html=True
 )
-
-
