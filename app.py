@@ -4,7 +4,7 @@ import numpy as np
 import plotly.express as px
 import cv2
 import os
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from datetime import datetime
 from ultralytics import YOLO
 from io import BytesIO
@@ -158,6 +158,208 @@ if "history" not in st.session_state:
 if "last_result" not in st.session_state:
     st.session_state.last_result = None
 
+
+# ==========================================
+# DEFECT SOLUTIONS GUIDE - FRENCH CONTENT
+# ==========================================
+
+DEFECT_GUIDE = {
+    "Bad Welding": {
+        "french_name": "Soudage défectueux",
+        "description": (
+            "Aspect irrégulier du cordon ou défaut apparent de géométrie/de fusion. "
+            "La conformité doit être évaluée selon les critères d’acceptation applicables."
+        ),
+        "causes": [
+            "Paramètres de courant ou de tension inadaptés.",
+            "Vitesse de déplacement ou angle de la torche/de l’électrode inapproprié.",
+            "Préparation insuffisante de la surface ou du joint."
+        ],
+        "actions": [
+            "Mettre la pièce en attente et demander une évaluation par un contrôleur qualité qualifié.",
+            "Vérifier le DMOS/WPS et les paramètres du procédé de soudage.",
+            "Corriger la préparation du joint ou la technique de soudage, puis refaire le contrôle."
+        ],
+        "note": (
+            "Toute réparation doit être réalisée conformément à une procédure de réparation "
+            "approuvée et validée par le responsable qualité."
+        )
+    },
+    "Crack": {
+        "french_name": "Fissure",
+        "description": (
+            "Discontinuité linéaire dans le métal fondu ou la zone affectée thermiquement. "
+            "Une fissure nécessite une évaluation spécifique avant toute décision."
+        ),
+        "causes": [
+            "Contraintes de retrait pendant le refroidissement.",
+            "Métal d’apport ou consommables inadaptés, contaminés ou humides.",
+            "Fort bridage du joint ou préchauffage insuffisant lorsqu’il est requis."
+        ],
+        "actions": [
+            "Mettre immédiatement la pièce en attente et l’isoler pour évaluation.",
+            "Déterminer l’étendue de la fissure à l’aide d’une méthode de contrôle adaptée, sous la responsabilité d’un spécialiste.",
+            "N’envisager l’élimination de la fissure et le re-soudage que selon un DMOS de réparation approuvé, puis effectuer les contrôles requis."
+        ],
+        "note": (
+            "Ne pas meuler ni ressouder sans procédure. L’étendue de la fissure et la méthode "
+            "de réparation doivent être validées par une personne qualifiée."
+        )
+    },
+    "Good Welding": {
+        "french_name": "Soudure d’aspect satisfaisant",
+        "description": (
+            "Le modèle reconnaît un aspect visuel associé à la classe « Good Welding ». "
+            "Cette classification ne prouve pas, à elle seule, la conformité de la soudure."
+        ),
+        "causes": [],
+        "actions": [
+            "Poursuivre le contrôle visuel et vérifier les dimensions du cordon.",
+            "Réaliser les contrôles complémentaires exigés par le projet et la norme applicable.",
+            "Enregistrer le résultat après validation par le contrôleur qualité."
+        ],
+        "note": (
+            "Une prédiction « Good Welding » n’est pas une certification. "
+            "La décision finale d’acceptation appartient au processus qualité et à l’inspecteur qualifié."
+        )
+    },
+    "Porosity": {
+        "french_name": "Porosité",
+        "description": (
+            "Présence de petites cavités ou de pores dans le métal fondu ou à sa surface, "
+            "souvent liée à un gaz emprisonné pendant la solidification."
+        ),
+        "causes": [
+            "Présence d’humidité, de rouille, d’huile ou d’autres contaminants.",
+            "Débit de gaz de protection insuffisant ou perturbé par des courants d’air.",
+            "Fuite dans le circuit de gaz ou consommables contaminés."
+        ],
+        "actions": [
+            "Nettoyer et sécher les surfaces ainsi que les consommables avant le soudage.",
+            "Vérifier le débit du gaz de protection, les flexibles, les raccords et la buse.",
+            "Contrôler les paramètres du procédé et refaire l’inspection après correction."
+        ],
+        "note": (
+            "Si la porosité dépasse les limites d’acceptation, toute réparation doit suivre "
+            "la norme applicable et une procédure approuvée."
+        )
+    },
+    "Reinforcement": {
+        "french_name": "Surépaisseur du cordon",
+        "description": (
+            "Excès de métal déposé au-dessus de la surface du métal de base. "
+            "La surépaisseur peut être acceptable ou excessive selon la géométrie et les critères applicables."
+        ),
+        "causes": [
+            "Vitesse de soudage trop faible ou quantité de métal déposé trop importante.",
+            "Équilibre inadéquat entre courant, tension et vitesse d’alimentation du fil.",
+            "Séquence de passes ou technique de soudage inadaptée."
+        ],
+        "actions": [
+            "Mesurer la surépaisseur et comparer la valeur aux limites prévues par la spécification applicable.",
+            "Vérifier la vitesse de déplacement, le débit de fil et les paramètres du procédé.",
+            "Si la surépaisseur est non conforme, appliquer uniquement une méthode de correction approuvée sans réduire excessivement l’épaisseur du métal de base."
+        ],
+        "note": (
+            "La présence d’une surépaisseur ne constitue pas automatiquement un défaut. "
+            "La décision dépend des critères d’acceptation applicables."
+        )
+    },
+    "Spatters": {
+        "french_name": "Projections de métal",
+        "description": (
+            "Petites gouttelettes de métal fondu projetées et adhérant autour du cordon de soudure."
+        ),
+        "causes": [
+            "Mauvais équilibre entre courant, tension et vitesse d’alimentation du fil.",
+            "Longueur d’arc inadaptée ou mauvaise connexion de masse.",
+            "Surface ou consommables contaminés."
+        ],
+        "actions": [
+            "Vérifier l’équilibre des paramètres, la longueur d’arc et la connexion de masse.",
+            "Nettoyer la zone et contrôler l’état de la buse et du fil-électrode.",
+            "Retirer les projections avec un outil et une méthode autorisés, sans endommager le métal de base."
+        ],
+        "note": (
+            "Le nettoyage ne doit pas créer d’entaille ni détériorer la surface de la pièce."
+        )
+    }
+}
+
+
+def make_defect_illustration(defect_name):
+    """Génère un schéma pédagogique. Ce visuel n'est pas une photo réelle."""
+    image = Image.new("RGB", (900, 420), "#F8F5FC")
+    draw = ImageDraw.Draw(image)
+
+    try:
+        title_font = ImageFont.truetype("DejaVuSans.ttf", 29)
+        note_font = ImageFont.truetype("DejaVuSans.ttf", 19)
+    except OSError:
+        title_font = ImageFont.load_default()
+        note_font = ImageFont.load_default()
+
+    # Plaque métallique et cordon schématiques
+    draw.rounded_rectangle(
+        (70, 95, 830, 325), radius=24,
+        fill="#AAB7C5", outline="#738399", width=5
+    )
+    draw.rectangle((70, 205, 830, 325), fill="#8999AA")
+    draw.line((90, 205, 810, 205), fill="#DCE5ED", width=5)
+    draw.rounded_rectangle(
+        (180, 165, 720, 245), radius=35,
+        fill="#D5DDE5", outline="#64758A", width=5
+    )
+
+    if defect_name == "Crack":
+        draw.line(
+            (430, 165, 405, 190, 435, 205, 410, 235),
+            fill="#7A263A", width=11
+        )
+    elif defect_name == "Porosity":
+        for x, y, radius in [
+            (340, 195, 10), (405, 211, 8),
+            (485, 188, 12), (550, 215, 9)
+        ]:
+            draw.ellipse(
+                (x-radius, y-radius, x+radius, y+radius),
+                fill="#48576A", outline="#F8F5FC", width=3
+            )
+    elif defect_name == "Spatters":
+        for x, y, radius in [
+            (245, 135, 8), (310, 275, 9),
+            (420, 125, 7), (590, 285, 10), (690, 145, 8)
+        ]:
+            draw.ellipse(
+                (x-radius, y-radius, x+radius, y+radius),
+                fill="#8A607D"
+            )
+    elif defect_name == "Reinforcement":
+        draw.rounded_rectangle(
+            (260, 140, 640, 180), radius=20,
+            fill="#E7C9A8", outline="#9C7756", width=4
+        )
+    elif defect_name == "Bad Welding":
+        draw.line(
+            (210, 205, 300, 177, 370, 226, 450, 178, 530, 230, 680, 190),
+            fill="#8A607D", width=15
+        )
+    else:  # Good Welding
+        draw.line(
+            (220, 205, 330, 185, 450, 180, 570, 185, 680, 205),
+            fill="#E7C9A8", width=13
+        )
+
+    draw.text((35, 25), DEFECT_GUIDE[defect_name]["french_name"],
+              fill="#62547E", font=title_font)
+    draw.text(
+        (35, 365),
+        "Schéma illustratif - ne représente pas une photographie réelle",
+        fill="#62547E", font=note_font
+    )
+    return image
+
+
 # ==========================================
 # 5. SIDEBAR NAVIGATION
 # ==========================================
@@ -173,7 +375,8 @@ page = st.sidebar.radio(
         "🔍 AI Detection",
         "📊 Defect Analytics",
         "🧠 Model Performance",
-        "📁 Inspection History"
+        "📁 Inspection History",
+        "🛠️ Guide des solutions"
     ]
 )
 
@@ -605,6 +808,31 @@ elif page == "🔍 AI Detection":
             st.markdown("### Detection Details")
             st.dataframe(details, use_container_width=True)
 
+            # Afficher les recommandations correspondant aux classes détectées.
+            st.markdown("### 🛠️ Recommandations correctives")
+            detected_classes = list(dict.fromkeys(data["names"]))
+            for detected_class in detected_classes:
+                guide_item = DEFECT_GUIDE.get(detected_class)
+                if guide_item:
+                    with st.expander(
+                        f"{guide_item['french_name']} ({detected_class})",
+                        expanded=False
+                    ):
+                        st.image(
+                            make_defect_illustration(detected_class),
+                            caption="Schéma illustratif, et non image réelle de l'inspection.",
+                            use_container_width=True
+                        )
+                        st.write(guide_item["description"])
+                        if guide_item["causes"]:
+                            st.markdown("**Causes possibles**")
+                            for cause in guide_item["causes"]:
+                                st.markdown(f"- {cause}")
+                        st.markdown("**Actions recommandées**")
+                        for action in guide_item["actions"]:
+                            st.markdown(f"- {action}")
+                        st.warning(guide_item["note"])
+
             csv_data = details.to_csv(index=False).encode("utf-8")
 
             st.download_button(
@@ -845,6 +1073,76 @@ elif page == "📁 Inspection History":
 
     else:
         st.info("No inspection history available yet.")
+
+# ==========================================
+# PAGE 6 - GUIDE DES SOLUTIONS
+# ==========================================
+
+elif page == "🛠️ Guide des solutions":
+
+    st.subheader("🛠️ Guide des solutions aux défauts de soudage")
+    st.write(
+        "Guide pédagogique présentant les défauts reconnus par le modèle, "
+        "leurs causes possibles et les actions correctives à envisager."
+    )
+
+    st.info(
+        "Les illustrations sont des schémas pédagogiques et non des photographies réelles. "
+        "Les actions proposées sont indicatives : toute décision de réparation ou "
+        "d’acceptation doit respecter la norme applicable, le DMOS/WPS approuvé et "
+        "la validation d’un personnel qualifié."
+    )
+
+    selected_defect = st.selectbox(
+        "Sélectionner une classe de soudage",
+        CLASS_NAMES,
+        format_func=lambda name: (
+            f"{DEFECT_GUIDE[name]['french_name']} ({name})"
+        ),
+        key="solution_guide_class"
+    )
+
+    guide_item = DEFECT_GUIDE[selected_defect]
+    col_image, col_info = st.columns([1.05, 1.4])
+
+    with col_image:
+        st.image(
+            make_defect_illustration(selected_defect),
+            caption="Schéma illustratif - pas une photographie réelle",
+            use_container_width=True
+        )
+
+    with col_info:
+        st.markdown(f"### {guide_item['french_name']}")
+        st.caption(f"Classe du modèle : {selected_defect}")
+        st.write(guide_item["description"])
+
+        st.markdown("**Causes possibles**")
+        if guide_item["causes"]:
+            for cause in guide_item["causes"]:
+                st.markdown(f"- {cause}")
+        else:
+            st.write(
+                "Cette classe correspond à un aspect visuel jugé satisfaisant "
+                "par le modèle ; elle ne constitue pas une certification."
+            )
+
+    st.divider()
+    st.markdown("### ✅ Actions correctives / contrôles recommandés")
+    for index, action in enumerate(guide_item["actions"], start=1):
+        st.markdown(f"**{index}.** {action}")
+
+    st.warning(guide_item["note"])
+
+    st.markdown("### Rappel important sur la qualité")
+    st.write(
+        "Le modèle effectue une classification visuelle. Il ne vérifie pas à lui seul "
+        "la conformité de la soudure à un code ou à une norme et ne prescrit pas une "
+        "réparation. L’acceptation finale et toute réparation doivent suivre les "
+        "spécifications applicables, un DMOS/WPS ou DMOS de réparation approuvé, "
+        "ainsi que les contrôles réalisés par du personnel qualifié."
+    )
+
 
 # ==========================================
 # FOOTER
